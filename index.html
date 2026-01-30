@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM AUDIT: DIGITAL BANKING - PGS.TS NGUYỄN HOÀNG CHUNG</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+
+    <!-- Three.js for Particle Effect -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        tech: ['Orbitron', 'sans-serif'],
+                        hud: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#000000',
+                            panel: '#0a0a0a',
+                            border: '#333333',
+                            primary: '#00f3ff',    // Cyan (Luật)
+                            secondary: '#bc13fe',
+                            accent: '#2d5af6',
+                            warning: '#fcee0a',    // Yellow (Chiến lược)
+                            danger: '#ff2a6d',
+                            success: '#05ffa1',    // Green (Quy định CP/NHNN)
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'scan-line': 'scanLine 3s linear infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 10px #00f3ff, 0 0 20px #00f3ff' },
+                            '50%': { boxShadow: '0 0 5px #00f3ff, 0 0 10px #00f3ff' },
+                        },
+                        scanLine: {
+                            '0%': { top: '-10%' },
+                            '100%': { top: '110%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+
+    <style>
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+
+        /* --- PARTICLE BACKGROUND --- */
+        #canvas-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.3;
+        }
+
+
+        /* --- HOLOGRAPHIC CARD EFFECT --- */
+        .holo-card {
+            background: rgba(10, 10, 10, 0.7);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .holo-card:hover {
+            border-color: #00f3ff;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+
+        /* --- CORNER DECORATIONS --- */
+        .corner-tl { position: absolute; top: -1px; left: -1px; width: 15px; height: 15px; border-top: 2px solid currentColor; border-left: 2px solid currentColor; }
+        .corner-br { position: absolute; bottom: -1px; right: -1px; width: 15px; height: 15px; border-bottom: 2px solid currentColor; border-right: 2px solid currentColor; }
+
+
+        /* --- NEON TEXT --- */
+        .neon-text { text-shadow: 0 0 5px currentColor; }
+
+        /* --- LIST STYLES --- */
+        .legal-list {
+            list-style: none;
+            padding: 0;
+        }
+        .legal-item {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+        .legal-item:last-child { border-bottom: none; }
+
+        .legal-title {
+            color: white;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+        .legal-meta {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+
+        /* --- VOICE LOG --- */
+        .detail-log {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+            color: #05ffa1; background: rgba(0, 20, 0, 0.9);
+            border-left: 2px solid #05ffa1; padding: 0.75rem; margin-top: 0.5rem;
+            display: none;
+        }
+        .expand-btn {
+            cursor: pointer; font-size: 0.7rem; color: #64748b; font-family: 'JetBrains Mono', monospace;
+            transition: color 0.3s; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .expand-btn:hover { color: #00f3ff; }
+
+
+        /* --- GLITCH TEXT --- */
+        .glitch-text { position: relative; display: inline-block; }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8;
+        }
+        .glitch-text::before { color: #ff2a6d; z-index: -1; animation: glitch-anim-1 2s infinite linear alternate-reverse; }
+        .glitch-text::after { color: #00f3ff; z-index: -2; animation: glitch-anim-2 3s infinite linear alternate-reverse; }
+        @keyframes glitch-anim-1 { 0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px,0); } 100% { clip-path: inset(60% 0 10% 0); transform: translate(2px,0); } }
+        @keyframes glitch-anim-2 { 0% { clip-path: inset(10% 0 60% 0); transform: translate(2px,0); } 100% { clip-path: inset(80% 0 5% 0); transform: translate(-2px,0); } }
+
+
+        /* --- SCANNER --- */
+        .scan-beam {
+            position: fixed; top: 0; left: 0; width: 100%; height: 5px;
+            background: #00f3ff; box-shadow: 0 0 15px #00f3ff; opacity: 0.3;
+            animation: scanLine 4s linear infinite; z-index: 9999; pointer-events: none;
+        }
+
+
+        <style>
+  /* --- FUTURE FLOW (Blockchain / HUD) --- */
+  .future-flow {
+    position: relative;
+    overflow: hidden;
+  }
+  .future-flow::before{
+    content:"";
+    position:absolute; inset:-2px;
+    background:
+      radial-gradient(600px 200px at 20% 10%, rgba(0,243,255,0.18), transparent 60%),
+      radial-gradient(600px 200px at 80% 30%, rgba(188,19,254,0.14), transparent 60%),
+      radial-gradient(700px 250px at 60% 90%, rgba(5,255,161,0.10), transparent 60%);
+    filter: blur(10px);
+    pointer-events:none;
+  }
+  .future-flow::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(0,243,255,0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,243,255,0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+    opacity: .35;
+    pointer-events:none;
+    mask-image: radial-gradient(circle at 50% 20%, black 0 55%, transparent 75%);
+  }
+
+
+  .glass-panel{
+    background: rgba(10,10,10,0.55);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 0 1px rgba(0,243,255,0.08), 0 0 40px rgba(0,243,255,0.08);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-panel:hover{
+    transform: translateY(-2px);
+    border-color: rgba(0,243,255,0.28);
+    box-shadow: 0 0 0 1px rgba(0,243,255,0.18), 0 0 70px rgba(0,243,255,0.12);
+  }
+  .glass-panel .scan{
+    position:absolute; left:-20%; top:-40%;
+    width: 60%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(0,243,255,0.10), transparent);
+    transform: rotate(20deg);
+    animation: scanSweep 5.5s linear infinite;
+    opacity:.7;
+    pointer-events:none;
+  }
+  @keyframes scanSweep{
+    0% { left:-40%; }
+    100% { left:140%; }
+  }
+
+
+  .node{
+    width: 10px; height: 10px;
+    border-radius: 999px;
+    background: rgba(0,243,255,0.9);
+    box-shadow: 0 0 12px rgba(0,243,255,0.65);
+    position: absolute;
+  }
+  .node.green{ background: rgba(0,255,136,0.95); box-shadow: 0 0 12px rgba(0,255,136,0.65); }
+  .node.purple{ background: rgba(188,19,254,0.95); box-shadow: 0 0 12px rgba(188,19,254,0.55); }
+  .node.yellow{ background: rgba(255,212,0,0.95); box-shadow: 0 0 12px rgba(255,212,0,0.55); }
+
+
+  .connector{
+    position:absolute;
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(0,243,255,0.65), transparent);
+    opacity:.8;
+    filter: drop-shadow(0 0 10px rgba(0,243,255,0.25));
+  }
+  .connector.dash{
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(0,243,255,0.65) 0 10px,
+      transparent 10px 18px
+    );
+    animation: dashMove 1.5s linear infinite;
+  }
+  @keyframes dashMove{
+    from { background-position: 0 0; }
+    to   { background-position: 40px 0; }
+  }
+
+
+  .transmit-btn{
+    border: 1px solid rgba(0,243,255,0.35);
+    background: rgba(0,243,255,0.08);
+    box-shadow: 0 0 18px rgba(0,243,255,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .transmit-btn::before{
+    content:"";
+    position:absolute; inset:-2px;
+    background: radial-gradient(circle at 30% 30%, rgba(0,243,255,0.35), transparent 55%);
+    opacity:.8;
+    pointer-events:none;
+  }
+  .transmit-btn::after{
+    content:"";
+    position:absolute; top:-20%; left:-30%;
+    width:40%; height:140%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+    transform: rotate(25deg);
+    animation: transmitSheen 3.5s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes transmitSheen{
+    0% { left:-40%; }
+    100% { left:140%; }
+  }
+
+
+  .chip{
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.35);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+  }
+</style>
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+
+
+    <div id="canvas-container"></div>
+    <div class="scan-beam"></div>
+
+
+    <!-- HUD Header -->
+    <nav class="fixed w-full z-50 bg-black/80 border-b border-cyber-primary/30 backdrop-blur-md">
+        <div class="container mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 border-2 border-cyber-primary rounded-full flex items-center justify-center animate-pulse-glow">
+                    <i class="fa-solid fa-shield-cat text-cyber-primary text-xl"></i>
+                </div>
+                <div>
+                    <span class="block text-white font-hud font-bold text-xl tracking-[0.2em] neon-text">LAW FRAME.DIGITAL BANKING</span>
+                    <span class="text-xs text-cyber-primary font-mono">SYS.STATUS: ONLINE</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-8 font-mono text-xs text-cyber-primary">
+                <div class="text-right">
+                    <span class="block text-white font-bold">Vice Prof. PhD. NGUYỄN HOÀNG CHUNG & MSc. LÂM NGUYỄN HOÀI DIỄM</span>
+                    <span class="opacity-70">CYBER SECURITY: LEVEL 5</span>
+                </div>
+                <div class="w-px h-8 bg-cyber-primary/50"></div>
+                <div class="flex items-center gap-2 text-cyber-success">
+                    <i class="fa-solid fa-wifi animate-ping"></i> LIVE
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 pt-32 pb-20 relative z-10">
+
+
+        <!-- Hero Section -->
+        <header class="mb-32 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div data-aos="fade-right">
+                <div class="inline-block px-4 py-1 border border-cyber-primary text-cyber-primary text-xs font-mono mb-6 bg-cyber-primary/10">
+                    >> INITIALIZING NEURAL LINK...
+                </div>
+                <h1 class="text-5xl md:text-7xl font-tech font-black text-white mb-8 leading-tight">
+                    <span class="block glitch-text mb-2" data-text="KHUNG PHÁP LÝ">KHUNG PHÁP LÝ</span>
+                    <span class="block text-cyber-primary glitch-text" data-text="NGÂN HÀNG SỐ">NGÂN HÀNG SỐ</span>
+                </h1>
+                <p class="text-xl text-gray-400 mb-10 font-light border-l-4 border-cyber-primary pl-6 font-hud tracking-wide">
+                    Thực trạng, khoảng trống và định hướng hoàn thiện tại Việt Nam
+                </p>
+                <button onclick="toggleLog('intro-log', this)" class="group relative px-8 py-4 bg-transparent border border-cyber-primary text-cyber-primary font-bold font-mono overflow-hidden transition-all hover:text-black hover:bg-cyber-primary">
+                    <span class="relative z-10 flex items-center gap-3">
+                        <i class="fa-solid fa-play"></i> [►] ABSTRACT
+                    </span>
+                </button>
+                <div id="intro-log" class="detail-log mt-4 rounded border border-cyber-success/30">
+                    <span class="block mb-2 border-b border-cyber-success/30 pb-1 text-xs opacity-70">Vice.Prof PhD. NGUYỄN HOÀNG CHUNG & MSc. LÂM NG. H. DIỄM</span>
+                     "Khung pháp lý về ngân hàng số tại Việt Nam. Đây là chủ đề có nhiều sự quan tâm nhưng đầy thách thức. Nghiên cứu này
+                     phân tích các tầng pháp lý, xác định các khoảng trống và đề xuất giải pháp để cân bằng giữa đổi mới sáng tạo và an toàn hệ thống ngân hàng tại Việt Nam."
+                </div>
+            </div>
+
+            <!-- 3D Hologram -->
+            <div class="hidden lg:flex justify-center items-center relative h-96">
+                <div class="absolute inset-0 bg-cyber-primary/5 rounded-full blur-[100px]"></div>
+                <div class="relative w-64 h-64 border border-cyber-primary rounded-full animate-spin-slow flex items-center justify-center">
+                    <div class="w-48 h-48 border border-cyber-secondary rounded-full animate-spin-reverse"></div>
+                    <i class="fa-solid fa-fingerprint text-9xl text-white absolute opacity-80 animate-pulse"></i>
+                </div>
+                <div class="absolute top-0 right-0 bg-black/80 border border-cyber-primary p-4 rounded text-xs font-mono text-cyber-primary animate-float">
+                    > Encrypted Data
+                </div>
+                <div class="absolute bottom-10 left-0 bg-black/80 border border-cyber-danger p-4 rounded text-xs font-mono text-cyber-danger animate-float" style="animation-delay: 1s;">
+                    > Risk identification
+                </div>
+            </div>
+        </header>
+
+
+        <!-- SECTION 1: METRICS -->
+        <section class="mb-32">
+            <div class="flex items-center gap-4 mb-10">
+                <i class="fa-solid fa-chart-pie text-cyber-primary text-2xl"></i>
+                <h2 class="text-3xl font-tech text-white">01. BỐI CẢNH CHUYỂN ĐỔI SỐ NGÂN HÀNG VIỆT NAM</h2>
+                <div class="h-px bg-cyber-primary/50 flex-grow ml-4"></div>
+            </div>
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="holo-card p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="corner-tl text-cyber-primary"></div><div class="corner-br text-cyber-primary"></div>
+                        <div class="text-4xl font-bold text-white mb-2 neon-text text-cyber-primary">74.63%</div>
+                        <div class="text-xs font-mono text-gray-400">TK NGÂN HÀNG (2023)</div>
+                        <div class="mt-4 w-full bg-gray-900 h-1 mb-4"><div class="bg-cyber-primary h-full w-[74%] shadow-[0_0_10px_#00f3ff]"></div></div>
+                    </div>
+                    <div>
+                        <span onclick="toggleLog('metric-1', this)" class="expand-btn">[+] More info</span>
+                        <div id="metric-1" class="detail-log">"Tỷ lệ người trưởng thành có tài khoản ngân hàng đạt 74,63%, cho thấy dịch vụ ngân hàng đã trở nên phổ cập."</div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="holo-card p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="corner-tl text-cyber-success"></div><div class="corner-br text-cyber-success"></div>
+                        <div class="text-4xl font-bold text-cyber-success mb-2 neon-text text-cyber-success">+57.54%</div>
+                        <div class="text-xs font-mono text-gray-400">THANH TOÁN KHÔNG TIỀN MẶT</div>
+                        <div class="mt-4 w-full bg-gray-900 h-1 mb-4"><div class="bg-cyber-success h-full w-[57%] shadow-[0_0_10px_#05ffa1]"></div></div>
+                    </div>
+                    <div>
+                        <span onclick="toggleLog('metric-2', this)" class="expand-btn">[+] More info</span>
+                        <div id="metric-2" class="detail-log">"Số lượng giao dịch không dùng tiền mặt tăng trưởng mạnh mẽ, phản ánh sự thay đổi sâu sắc trong thói quen thanh toán."</div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="holo-card p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="corner-tl text-cyber-warning"></div><div class="corner-br text-cyber-warning"></div>
+                        <div class="text-4xl font-bold text-cyber-warning mb-2 neon-text text-cyber-warning">>100%</div>
+                        <div class="text-xs font-mono text-gray-400">TĂNG TRƯỞNG GD QR CODE</div>
+                        <div class="mt-4 w-full bg-gray-900 h-1 mb-4"><div class="bg-cyber-warning h-full w-full animate-pulse"></div></div>
+                    </div>
+                    <div>
+                        <span onclick="toggleLog('metric-3', this)" class="expand-btn">[+] More info</span>
+                        <div id="metric-3" class="detail-log">"Công nghệ thanh toán QR code, mặc dù được triển khai muộn so với các nước khác, lại đã phát triển với tốc độ chóng mặt, tăng hơn 100% cả về số lượng và giá trị. Đây cho thấy sự chấp nhận của người dân đối với công nghệ thanh toán hiện đại và không tiếp xúc."</div>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="holo-card p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="corner-tl text-cyber-accent"></div><div class="corner-br text-cyber-accent"></div>
+                        <div class="text-4xl font-bold text-cyber-accent mb-2 neon-text text-cyber-accent">eKYC</div>
+                        <div class="text-xs font-mono text-gray-400">ĐỊNH DANH ĐIỆN TỬ (E-KYC)</div>
+                        <div class="mt-4 flex gap-1 mb-4"><div class="bg-cyber-accent w-1/3 h-1"></div><div class="bg-cyber-accent w-1/3 h-1"></div><div class="bg-cyber-accent w-1/3 h-1"></div></div>
+                    </div>
+                    <div>
+                        <span onclick="toggleLog('metric-4', this)" class="expand-btn">[+] More info</span>
+                        <div id="metric-4" class="detail-log">"eKYC cho phép mở tài khoản 100% online, xóa bỏ rào cản địa lý và thời gian cho khách hàng."</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 2: LEGAL FRAMEWORK (3 GROUPS - UPDATED STRUCTURE) -->
+        <section class="mb-32">
+            <div class="flex items-center gap-4 mb-10">
+                <i class="fa-solid fa-microchip text-cyber-primary text-2xl"></i>
+                <h2 class="text-3xl font-tech text-white">02. KHUNG PHÁP LÝ HIỆN HÀNH</h2>
+                <div class="h-px bg-cyber-primary/50 flex-grow ml-4"></div>
+            </div>
+
+
+            <!-- THE 3 PILLARS LAYOUT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <!-- COLUMN 2.1: CẤP LUẬT -->
+                <div class="holo-card p-8 border-t-4 border-t-cyber-primary h-full">
+                    <div class="corner-br text-cyber-primary"></div>
+                    <div class="mb-6 flex items-center gap-3 border-b border-gray-800 pb-4">
+                        <div class="w-12 h-12 rounded bg-cyber-primary/20 flex items-center justify-center text-cyber-primary text-xl shadow-[0_0_15px_#00f3ff]">
+                            <i class="fa-solid fa-landmark"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold font-hud text-white">2.1. NỀN TẢNG CHÍNH</h3>
+                            <span class="text-xs text-cyber-primary font-mono">PHÁP LÝ CẤP LUẬT</span>
+                        </div>
+                    </div>
+                    <ul class="legal-list">
+                        <!-- 2.1.1 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.1.1. Luật Các tổ chức tín dụng</span>
+                            <span class="legal-meta">(Luật Các tổ chức tín dụng năm 2024 được Quốc hội khóa XV thông qua ngày 18/01/2024, thay thế Luật Các tổ chức tín dụng số 47/2010/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 17/2017/QH14)</span>
+                            <span onclick="toggleLog('log-211', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-211" class="detail-log">"Luật chưa có quy định cụ thể cho mô hình 'Ngân hàng số thuần túy'(digital-only banks), gây khó khăn cho việc cấp phép các mô hình kinh doanh mới hoàn toàn trên nền tảng số."</div>
+                        </li>
+                        <!-- 2.1.2 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.1.2. Luật Giao dịch điện tử</span>
+                            <span class="legal-meta">(2005, sửa đổi 2023)</span>
+                            <span onclick="toggleLog('log-212', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-212" class="detail-log">"khẳng định rằng dữ liệu điện tử, hợp đồng điện tử có giá trị pháp lý tương đương với các văn bản giấy truyền thống,
+                                miễn là chúng đáp ứng các điều kiện về khả năng truy cập và tính toàn vẹn của thông tin.
+                                Đây là cơ sở để chuyển đổi các quy trình từ giấy tờ sang môi trường số (Paperless).
+                                Luật cũng lần đầu tiên luật hóa cơ chế định danh và xác thực điện tử, cho phép sử dụng sinh trắc học, chữ ký số, xác thực đa nhân tố.
+                                Đây là nền tảng pháp lý cho việc triển khai eKYC nâng cao - một công nghệ cho phép ngân hàng xác thực danh tính khách hàng hoàn toàn trực tuyến"</div>
+
+
+                        </li>
+                        <!-- 2.1.3 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.1.3. Luật An ninh mạng</span>
+                            <span class="legal-meta">(2018)</span>
+                            <span onclick="toggleLog('log-213', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-213" class="detail-log">"Trụ cột quy định về bảo vệ an ninh hệ thống thông tin cho NH số, phòng ngừa tấn công mạng;
+                                yêu cầu doanh nghiệp lưu trữ dữ liệu tại Việt Nam (Data Localization) - thách thức dịch vụ điện toán đám mây của NH."</div>
+                        </li>
+                    </ul>
+                </div>
+
+
+                <!-- COLUMN 2.2: QUY ĐỊNH CHÍNH PHỦ & NHNN -->
+                <div class="holo-card p-8 border-t-4 border-t-cyber-success h-full">
+                    <div class="corner-br text-cyber-success"></div>
+                    <div class="mb-6 flex items-center gap-3 border-b border-gray-800 pb-4">
+                        <div class="w-12 h-12 rounded bg-cyber-success/20 flex items-center justify-center text-cyber-success text-xl shadow-[0_0_15px_#05ffa1]">
+                            <i class="fa-solid fa-gavel"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold font-hud text-white">2.2. QUY ĐỊNH CP & NHNN</h3>
+                            <span class="text-xs text-cyber-success font-mono">HƯỚNG DẪN THỰC THI </span>
+                        </div>
+                    </div>
+                    <ul class="legal-list">
+                        <!-- 2.2.1 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.2.1. Nghị định 13/2023/NĐ-CP - bảo vệ dữ liệu cá nhân</span>
+                            <span class="legal-meta">(Nghị định 13/2023/NĐ-CP)</span>
+                            <span onclick="toggleLog('log-221', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-221" class="detail-log">"VB pháp lý chuyên ngành đầu tiên
+                                Nghị định này phân loại dữ liệu cá nhân nhạy cảm như thông tin tài chính, dữ liệu sinh trắc học, dữ liệu về hành vi giao dịch.
+                                Tất cả những dữ liệu này ngân hàng thường xuyên thu thập và xử lý trong quá trình eKYC, chấm điểm tín dụng, cá nhân hóa dịch vụ.
+                                Do đó, cần sự đồng ý/đồng thuận (Consent) rõ ràng cho từng mục đích từ khách hàng."</div>
+                        </li>
+                        <!-- 2.2.2 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.2.2. NĐ 52/2024/NĐ-CP - Thanh toán không dùng tiền mặt</span>
+                            <span class="legal-meta">NĐ 52/2024/NĐ-CP thay thế NĐ 101/2012/NĐ-CP</span>
+                            <span onclick="toggleLog('log-222', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-222" class="detail-log">"Nghị định 52/2024 mới ban hành tạo hành lang pháp lý thông thoáng hơn cho hoạt động thanh toán điện tử, ví điện tử và dịch vụ trung gian thanh toán quốc tế,
+                                tác bạch tài khoản - công ty Fintech tách nền tảng thanh toán ra khỏi tài khoản - tài sản để bảo vệ khách hàng
+                                Nghị định cũng yêu cầu tăng cường quản trị rủi ro, các tổ chức thanh toán phải có giám sát, xác thực kh, bảo vệ dữ liệu."</div>
+                        </li>
+                        <!-- 2.2.3 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.2.3. TT 16/2020/TT-NHNN - Cơ chế định danh khách hàng điện tử - eKYC</span>
+                            <span class="legal-meta">TT 16/2020/TT-NHNN - Kết nối CSDL Dân cư (NĐ 59/2022, Luật Căn cước 2023)</span>
+                            <span onclick="toggleLog('log-223', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-223" class="detail-log">"Cho phép mở tài khoản thanh toán bằng phương thức định danh điện tử (eKYC) thông qua sinh trắc học, giấy tờ tuỳ thân, công nghệ xác thực từ xa.
+                                Một điểm quan trọng là: khả năng kết nối với Cơ sở dữ liệu quốc gia về dân cư. Điều này cho phép ngân hàng xác thực thông tin khách hàng theo thời gian thực, giảm rủi ro giả mạo danh tính, và hỗ trợ triển khai eKYC nâng cao dựa trên sinh trắc học."</div>
+                        </li>
+                        <!-- 2.2.4 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.2.4. Thông tư 09/2023/TT-NHNN - An toàn bảo mật CNTT</span>
+                            <span class="legal-meta">Trong hoạt động ngân hàng (Thông tư 09/2023/TT-NHNN)</span>
+                            <span onclick="toggleLog('log-224', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-224" class="detail-log">"Nền tảng cho SOC thông qua việc phân loại hệ thống, kiểm soát truy cập, mã hóa dữ liệu, giám sát an ninh 24/7,
+                                xác thực đa. yếu. tố. (MFA), kiểm thử an ninh định kỳ, bảo mật thông tin khách hàng và quy trình ứng phó sự cố an ninh mạng."</div>
+                        </li>
+                    </ul>
+                </div>
+
+
+                <!-- COLUMN 2.3: CHIẾN LƯỢC (Group 2.3) -->
+                <div class="holo-card p-8 border-t-4 border-t-cyber-warning h-full">
+                    <div class="corner-br text-cyber-warning"></div>
+                    <div class="mb-6 flex items-center gap-3 border-b border-gray-800 pb-4">
+                        <div class="w-12 h-12 rounded bg-cyber-warning/20 flex items-center justify-center text-cyber-warning text-xl shadow-[0_0_15px_#fcee0a]">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold font-hud text-white">2.3. ĐỊNH HƯỚNG PHÁT TRIỂN</h3>
+                            <span class="text-xs text-cyber-warning font-mono">CHIẾN LƯỢC & ĐỀ ÁN PHÁT TRIỂN
+                                </p>
+                                Ba chiến lược/đề án này tạo nên một bệ đỡ chính sách toàn diện, định hướng phát triển ngân hàng số tại Việt Nam trong dài hạn.
+                                </ul>
+                            </span>
+                        </div>
+                    </div>
+                    <ul class="legal-list">
+                        <!-- 2.3.1 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.3.1. QĐ 986/QĐ-TTg - Chiến lược ngành Ngân hàng đến 2025, định hướng 2030</span>
+                            <span class="legal-meta">QĐ 986/QĐ-TTg (2018) - Ngân hàng hiện đại, hội nhập, chuyển đổi số, chuẩn mực Basel</span>
+                            <span onclick="toggleLog('log-231', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-231" class="detail-log">"Mục tiêu hiện đại hóa công nghệ, đưa Việt Nam vào nhóm 4 nước dẫn đầu khu vực ASEAN về tài chính ngân hàng."
+                                Chiến lược này nhấn mạnh:
+                                </p>
+                                <ul class="list-disc list-inside space-y-1">
+                               <li>Chuyển đổi số là trụ cột của hiện đại hóa ngân hàng</li>
+                                <li>Phát triển thanh toán không dùng tiền mặt, hiện đại hóa hạ tầng thanh toán</li>
+                                <li>Thúc đẩy ứng dụng AI, Big Data, điện toán đám mây</li>
+                               <li>Tiệm cận chuẩn mực Basel II/III trong quản trị rủi ro</li>
+                               </ul>
+                            </div>
+                        </li>
+                        <!-- 2.3.2 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.3.2. QĐ 1813/QĐ-TTg - Đề án phát triển thanh toán không dùng tiền mặt 2021-2025</span>
+                            <span class="legal-meta">50% giao dịch không dùng tiền, 80% người dân có tài khoản</span>
+                            <span onclick="toggleLog('log-232', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-232" class="detail-log">"Đặt mục tiêu cụ thể về tỷ trọng tiền mặt trên tổng phương tiện thanh toán. Khuyến khích thanh toán điện tử trong dịch vụ công (y tế, giáo dục, điện, nước, thuế...)."</div>
+                        </li>
+                        <!-- 2.3.3 -->
+                        <li class="legal-item">
+                            <span class="legal-title">2.3.3. Quyết Định 06/QĐ-TTg (Phát triển Ứng dụng Dữ liệu dân cư, Định Danh & Xác Thực Điện Tử 2022-2030)</span>
+                            <span class="legal-meta">Đề án 06 ứng dụng định danh và xác thực điện tử</span>
+                            <span onclick="toggleLog('log-233', this)" class="expand-btn">[+] More info</span>
+                            <div id="log-233" class="detail-log">"Tạo nền tảng cho việc xác thực điện tử thông qua ứng dụng VNeID và thẻ CCCD gắn chip, hỗ trợ làm sạch dữ liệu ngân hàng."
+                                </p>
+                                <ul class="list-disc list-inside space-y-1">
+                                <li> Giảm rủi ro giả mạo danh tính</li>
+                                <li>Rút ngắn quy trình mở tài khoản</li>
+                                <li>Hỗ trợ eKYC nâng cao</li>
+                                <li>Tạo cơ sở cho cung ứng dịch vụ ngân hàng hoàn toàn trực tuyến</li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+
+            </div>
+        </section>
+
+
+        <!-- SECTION 3: VULNERABILITIES -->
+        <section class="mb-32">
+            <div class="flex items-center gap-4 mb-10">
+                <i class="fa-solid fa-triangle-exclamation text-cyber-danger text-2xl animate-pulse"></i>
+                <h2 class="text-3xl font-tech text-cyber-danger neon-text-danger">03. KHOẢNG TRỐNG PHÁP LÝ</h2>
+                <div class="h-px bg-cyber-danger/50 flex-grow ml-4"></div>
+            </div>
+
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">01: THIẾU ĐỊNH NGHĨA</h4>
+                    <p class="text-sm text-gray-400 mb-4">Chưa có khái niệm pháp lý chính thức về "ngân hàng số" trong các văn bản luật chuyên ngành.</p>
+                    <span onclick="toggleLog('gap-1', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-1" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "Việc thiếu định nghĩa dẫn đến sự chồng chéo trong cách hiểu. Ranh giới giữa ngân hàng truyền thống ứng dụng công nghệ và ngân hàng số thực sự rất mờ nhạt."
+                    </div>
+                </div>
+
+
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">02: RÀO CẢN CẤP PHÉP</h4>
+                    <p class="text-sm text-gray-400 mb-4">Ngân hàng số thuần tuý chưa có cơ chế cấp phép độc lập.</p>
+                    <span onclick="toggleLog('gap-2', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-2" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "Các ngân hàng số hiện tại phải hoạt động dưới dạng đơn vị trực thuộc, chưa có quy định về điều kiện cấp phép, phạm vi hoạt động, yêu cầu vốn, quản trị, giám sát.
+                        Hệ quả là chi phí tuân thủ cao và hạn chế đổi mới do bị bó buộc bởi quy trình của ngân hàng mẹ."
+                    </div>
+                </div>
+
+
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">03: API KHÔNG ĐỒNG BỘ</h4>
+                    <p class="text-sm text-gray-400 mb-4">Thiếu chuẩn Open Banking quốc gia. Rủi ro rò rỉ dữ liệu khi kết nối.</p>
+                    <span onclick="toggleLog('gap-3', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-3" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "Kết nối hiện nay chủ yếu là tự phát song phương. Thiếu chuẩn chung dẫn đến rủi ro an toàn thông tin và khó phân định trách nhiệm."
+                    </div>
+                </div>
+
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">04: SANDBOX CHƯA TOÀN DIỆN</h4>
+                    <p class="text-sm text-gray-400 mb-4">Cơ chế thử nghiệm thí điểm, phạm vi hẹp, thiếu tiêu chí rõ ràng về đối tượng thời gian, mức độ rủi ro chấp nhận.</p>
+                    <span onclick="toggleLog('gap-4', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-4" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "các mô hình ngân hàng số mới, đặc biệt là ứng dụng trí tuệ nhân tạo, blockchain, hợp đồng thông minh, khó được triển khai trong môi trường pháp lý linh hoạt nhưng an toàn."
+                    </div>
+                </div>
+
+
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">05: RỦI RO QUYỀN RIÊNG TƯ</h4>
+                    <p class="text-sm text-gray-400 mb-4">Thiên lệch thuật toán (AI Bias) và giới hạn mục đích sử dụng dữ liệu.</p>
+                    <span onclick="toggleLog('gap-5', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-5" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "Khi dùng AI chấm điểm tín dụng, có nguy cơ thiên lệch thuật toán (AI Bias) phân biệt đối xử với nhóm khách hàng."
+                        Lạm dụng dữ liệu - dữ liệu thu thập cho mục đích chấm điểm tín dụng có thể bị sử dụng cho mục đích marketing hay bán cho bên thứ ba
+                        Xâm phạm quyền riêng tư - người dùng không biết dữ liệu của họ được sử dụng như thế nào.
+
+
+                    </div>
+                </div>
+
+
+                <!-- Gap Item -->
+                <div class="holo-card p-6 border-l-4 border-l-cyber-danger hover:bg-cyber-danger/10 group">
+                    <h4 class="text-white font-bold text-lg mb-2 group-hover:text-cyber-danger transition">06: TRANH CHẤP TRÁCH NHIỆM</h4>
+                    <p class="text-sm text-gray-400 mb-4">Khó xác định lỗi giữa: Ngân hàng - Fintech - Cổng thanh toán.</p>
+                    <span onclick="toggleLog('gap-6', this)" class="expand-btn text-cyber-danger border-cyber-danger">[+] More info</span>
+                    <div id="gap-6" class="detail-log border-cyber-danger text-cyber-danger/80">
+                        "Khi xảy ra mất tiền, rất khó xác định lỗi thuộc về Ngân hàng, Fintech hay Cổng thanh toán. Cơ chế giải quyết tranh chấp chưa rõ ràng."
+                        Pháp luật chưa có hướng dẫn chi tiết về cách xử lý những rủi ro này trong bối cảnh ngân hàng số.
+                        Tóm lại, những khoảng trống pháp lý này đang tạo ra những rủi ro thực tế mà cần phải được giải quyết trong thời gian tới.
+
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 4: PATCHES (SOLUTIONS) -->
+        <section class="mb-32">
+            <div class="flex items-center gap-4 mb-10">
+                <i class="fa-solid fa-wrench text-cyber-success text-2xl animate-spin-slow"></i>
+                <h2 class="text-3xl font-tech text-white">04. KHUYẾN NGHỊ HÀM Ý CHÍNH SÁCH</h2>
+                <div class="h-px bg-cyber-success/50 flex-grow ml-4"></div>
+            </div>
+
+
+            <div class="space-y-4">
+                <div class="holo-card p-0">
+                    <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5" onclick="toggleLog('patch-1', this.querySelector('.expand-btn'))">
+                        <div class="flex items-center gap-4">
+                            <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 01</span>
+                            <h3 class="text-white font-bold text-lg">KHUNG PHÁP LÝ CHUYÊN BIỆT</h3>
+                        </div>
+                        <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                    <div id="patch-1" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+                        <ul class="list-disc list-inside space-y-2">
+  <li>
+    Ban hành một <strong>nghị định hoặc thông tư chuyên biệt</strong> nhằm quy định rõ:
+    <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+      <li>Phạm vi cụ thể của các dịch vụ ngân hàng số được phép cung ứng</li>
+      <li>Tiêu chuẩn hạ tầng số tối thiểu mà các ngân hàng phải đáp ứng</li>
+      <li>Yêu cầu quản trị rủi ro công nghệ và dữ liệu mang tính đặc thù</li>
+      <li>Cơ chế giám sát phù hợp với mức độ số hóa và rủi ro hệ thống</li>
+    </ul>
+  </li>
+
+
+  <li>
+    Luật hóa khái niệm và điều kiện hoạt động của <strong>ngân hàng số thuần túy</strong> nhằm:
+    <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+      <li>Phân biệt rõ với ngân hàng truyền thống có ứng dụng công nghệ số</li>
+      <li>Thiết kế cơ chế cấp phép, yêu cầu vốn và quản trị rủi ro phù hợp với mô hình kinh doanh</li>
+      <li>Thúc đẩy đổi mới sáng tạo đồng thời bảo đảm cạnh tranh lành mạnh trong hệ thống ngân hàng</li>
+    </ul>
+  </li>
+</ul>
+                    </div>
+                </div>
+                <div class="holo-card p-0">
+                    <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5" onclick="toggleLog('patch-2', this.querySelector('.expand-btn'))">
+                        <div class="flex items-center gap-4">
+                            <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 02</span>
+                            <h3 class="text-white font-bold text-lg">XÂY DỰNG TIÊU CHUẨN KỸ THUẬT QUỐC GIA CHO OPEN BANKING</h3>
+                        </div>
+                        <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                    <div id="patch-2" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+                        <ul class="list-disc list-inside space-y-2">
+  <li>
+    Chuẩn hóa <strong>API mở</strong> theo thông lệ quốc tế
+    (ví dụ: <strong>PSD2 của EU</strong>) – một khuôn khổ kỹ thuật đã được kiểm chứng về
+    hiệu quả và mức độ an toàn.
+  </li>
+
+
+  <li>
+    Xây dựng quy định rõ ràng và đồng bộ, bao gồm:
+    <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+      <li>Tiêu chuẩn kỹ thuật thống nhất (định dạng dữ liệu, giao thức kết nối, yêu cầu bảo mật)</li>
+      <li>Phạm vi và mức độ chia sẻ dữ liệu được phép nhằm bảo vệ quyền riêng tư khách hàng</li>
+      <li>Cơ chế xác thực và ủy quyền truy cập bảo đảm kiểm soát truy cập hợp pháp</li>
+      <li>Phân định rõ trách nhiệm pháp lý của các bên khi xảy ra sự cố hoặc rủi ro</li>
+    </ul>
+  </li>
+
+
+  <li>
+    Khung quy định minh bạch này sẽ góp phần:
+    <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+      <li>Bảo vệ quyền và lợi ích hợp pháp của khách hàng</li>
+      <li>Nâng cao mức độ tin cậy đối với mô hình <strong>ngân hàng mở</strong></li>
+      <li>Tạo môi trường thuận lợi cho các tổ chức <strong>Fintech</strong> đổi mới và phát triển</li>
+    </ul>
+  </li>
+</ul>
+
+
+                    </div>
+                </div>
+                <div class="holo-card p-0">
+                    <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5" onclick="toggleLog('patch-3', this.querySelector('.expand-btn'))">
+                        <div class="flex items-center gap-4">
+                            <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 03</span>
+                            <h3 class="text-white font-bold text-lg">SANDBOX TOÀN DIỆN</h3>
+                        </div>
+                        <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                    <div id="patch-3" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+                        <ul class="list-disc list-inside space-y-1">
+  <li>Mở rộng phạm vi Sandbox cho các lĩnh vực mới như <strong>AI</strong>, <strong>Blockchain</strong>.</li>
+  <li>Cần có tiêu chí <em>“Ra khỏi Sandbox”</em> rõ ràng để doanh nghiệp yên tâm đầu tư.</li>
+</ul>
+
+
+                    </div>
+                </div>
+                <div class="holo-card p-0">
+                    <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5" onclick="toggleLog('patch-4', this.querySelector('.expand-btn'))">
+                        <div class="flex items-center gap-4">
+                            <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 04</span>
+                            <h3 class="text-white font-bold text-lg">AN NINH MẠNG & DỮ LIỆU</h3>
+                        </div>
+                        <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                    <div id="patch-4" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+                        <ul class="list-disc list-inside space-y-3">
+  <li>
+    Xây dựng bộ quy chuẩn tối thiểu về an toàn hệ thống dành riêng cho tổ chức tín dụng, bao gồm:
+    <ul class="list-[circle] list-inside ml-6 mt-2 space-y-1">
+      <li>Kiến trúc CNTT an toàn</li>
+      <li>Quản trị an ninh thông tin</li>
+      <li>Kiểm soát truy cập</li>
+      <li>Đánh giá rủi ro định kỳ</li>
+      <li>Xác thực đa yếu tố (MFA– Multi-Factor Authentication) bắt buộc cho giao dịch số, đặc biệt giao dịch giá trị lớn</li>
+    </ul>
+  </li>
+
+
+  <li>
+    Thiết lập cơ chế báo cáo sự cố:
+    <ul class="list-[circle] list-inside ml-6 mt-2 space-y-1">
+      <li>Báo cáo theo thời gian thực (không phải hàng ngày hoặc hàng tuần)</li>
+      <li>Hệ thống cảnh báo sớm ở cấp ngành</li>
+      <li>Chia sẻ thông tin cảnh báo giữa các tổ chức tín dụng</li>
+    </ul>
+  </li>
+</ul>
+                    </div>
+                </div>
+                <div class="holo-card p-0">
+  <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5"
+       onclick="toggleLog('patch-5', this.querySelector('.expand-btn'))">
+    <div class="flex items-center gap-4">
+      <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 05</span>
+      <h3 class="text-white font-bold text-lg">BẢO VỆ DỮ LIỆU CÁ NHÂN TRONG NGÂN HÀNG SỐ</h3>
+    </div>
+    <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+  </div>
+
+
+  <div id="patch-5" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+    <ul class="list-disc list-inside space-y-2">
+
+
+      <li>
+        Ban hành hướng dẫn chuyên biệt về <strong>xử lý dữ liệu cá nhân</strong> trong ngân hàng số, đặc biệt trong bối cảnh ứng dụng
+        <strong>AI</strong> và <strong>Machine Learning</strong>, bao gồm:
+      </li>
+
+
+      <li>
+        Yêu cầu <strong>minh bạch thuật toán</strong>:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Công khai nguyên tắc và logic vận hành của các thuật toán AI/ML có tác động đến quyền lợi khách hàng</li>
+          <li>Giải thích được lý do từ chối cấp tín dụng hoặc áp dụng mức lãi suất cụ thể đối với từng khách hàng</li>
+        </ul>
+      </li>
+
+
+      <li>
+        Áp dụng <strong>nguyên tắc tối thiểu hóa dữ liệu</strong>:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Chỉ thu thập dữ liệu cần thiết cho mục đích nghiệp vụ đã xác định</li>
+          <li>Không thu thập hoặc lưu trữ dữ liệu cho các mục đích không rõ ràng hoặc chưa được phê duyệt</li>
+        </ul>
+      </li>
+
+
+      <li>
+        Quy định <strong>giới hạn mục đích sử dụng dữ liệu</strong>:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Dữ liệu cá nhân chỉ được xử lý cho các mục đích đã được khách hàng đồng ý</li>
+          <li>Mọi thay đổi mục đích sử dụng phải được thông báo và xin lại sự chấp thuận của khách hàng</li>
+        </ul>
+      </li>
+
+
+      <li>
+        Bắt buộc thực hiện <strong>đánh giá tác động xử lý dữ liệu (DPIA)</strong>:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Đánh giá rủi ro trước khi triển khai các hệ thống AI/ML mới</li>
+          <li>Ưu tiên kiểm soát chặt các hệ thống có rủi ro cao như quyết định tự động hoặc xử lý dữ liệu sinh trắc học</li>
+        </ul>
+      </li>
+
+
+    </ul>
+  </div>
+</div>
+<div class="holo-card p-0">
+  <div class="p-5 flex justify-between items-center cursor-pointer border-l-4 border-l-cyber-success hover:bg-cyber-success/5"
+       onclick="toggleLog('patch-6', this.querySelector('.expand-btn'))">
+    <div class="flex items-center gap-4">
+      <span class="bg-cyber-success/20 text-cyber-success px-2 py-1 text-xs font-mono rounded">GIẢI PHÁP 06</span>
+      <h3 class="text-white font-bold text-lg">LIÊN THÔNG DỮ LIỆU NHÀ NƯỚC & NGÂN HÀNG</h3>
+    </div>
+    <span class="expand-btn text-cyber-success"><i class="fa-solid fa-plus"></i></span>
+  </div>
+
+
+  <div id="patch-6" class="detail-log m-4 mt-0 border-cyber-success text-cyber-success/90">
+    <ul class="list-disc list-inside space-y-2">
+
+
+      <li>
+        Thúc đẩy <strong>liên thông và khai thác dữ liệu</strong> giữa cơ quan nhà nước và hệ thống ngân hàng nhằm nâng cao hiệu quả hoạt động
+        và kiểm soát rủi ro, bao gồm:
+      </li>
+
+
+      <li>
+        Mở rộng kết nối với các cơ sở dữ liệu trọng yếu:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Cơ sở dữ liệu quốc gia về dân cư – hỗ trợ xác thực danh tính khách hàng</li>
+          <li>Hệ thống định danh và xác thực điện tử (<strong>VNeID</strong>) – phục vụ eKYC nâng cao</li>
+          <li>Dữ liệu đăng ký tài sản – hỗ trợ thẩm định tín dụng và quản lý tài sản bảo đảm</li>
+          <li>Dữ liệu đăng ký doanh nghiệp – xác thực thông tin pháp lý của khách hàng doanh nghiệp</li>
+        </ul>
+      </li>
+
+
+      <li>
+        Xây dựng <strong>cơ chế chia sẻ dữ liệu rõ ràng và thống nhất</strong>:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Xác định rõ phạm vi dữ liệu được phép khai thác</li>
+          <li>Quy định nguyên tắc chia sẻ dữ liệu (bảo mật, mục đích sử dụng, giới hạn truy cập)</li>
+          <li>Phân định trách nhiệm của các cơ quan nhà nước, ngân hàng và các bên liên quan</li>
+        </ul>
+      </li>
+
+
+      <li>
+        Các cơ chế liên thông dữ liệu này sẽ góp phần:
+        <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
+          <li>Giảm chi phí tuân thủ cho ngân hàng và doanh nghiệp</li>
+          <li>Hạn chế gian lận và rủi ro thông tin bất cân xứng</li>
+          <li>Nâng cao chất lượng quyết định cho vay và quản trị rủi ro</li>
+          <li>Hỗ trợ phát triển <strong>tài chính toàn diện</strong></li>
+        </ul>
+      </li>
+
+
+    </ul>
+  </div>
+</div>
+
+
+            </div>
+        </section>
+
+
+        <!-- Footer -->
+        <!-- Footer / Conclusion Dashboard -->
+<footer class="border-t border-cyber-border pt-20 pb-14 relative overflow-hidden">
+  <!-- background glow -->
+  <div class="absolute inset-0 bg-gradient-to-b from-cyber-primary/10 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-cyber-primary/5 blur-[120px] pointer-events-none"></div>
+
+
+  <div class="container mx-auto px-6 relative z-10">
+
+
+    <!-- Title -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-3 px-4 py-1 border border-cyber-primary/40 bg-cyber-primary/10 text-cyber-primary font-mono text-xs">
+        >> SUMMARY MODULE: FINAL BRIEF
+      </div>
+
+
+      <h3 class="font-tech text-white text-3xl md:text-4xl mt-6 neon-text">
+        KẾT LUẬN
+      </h3>
+
+
+      <p class="text-gray-400 max-w-4xl mx-auto mt-4 text-lg leading-relaxed">
+        <span class="text-white/90">“Ngân hàng số không phải tương lai – đó là hiện tại.”</span>
+        Để phát triển <span class="text-white/90">lành mạnh, an toàn và bền vững</span>, Việt Nam cần một
+        <span class="text-white/90">khung pháp lý đồng bộ</span>, đủ <span class="text-white/90">linh hoạt</span> và có khả năng
+        <span class="text-white/90">thích ứng</span> trước sự thay đổi nhanh của công nghệ.
+      </p>
+    </div>
+
+
+    <!-- 3 Pillars -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+      <!-- Pillar 1 -->
+      <div class="holo-card p-7 border-t-4 border-t-cyber-success relative">
+        <div class="corner-br text-cyber-success"></div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded bg-cyber-success/15 flex items-center justify-center text-cyber-success shadow-[0_0_20px_rgba(5,255,161,0.25)]">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div class="text-white font-bold font-hud text-lg">01. Bước tiến đáng ghi nhận</div>
+            <div class="text-xs font-mono text-cyber-success/80">FOUNDATION UPGRADED</div>
+          </div>
+        </div>
+        <ul class="list-disc list-inside space-y-2 text-gray-300">
+          <li>Khung pháp lý tương đối đầy đủ: <span class="text-white/90">luật – nghị định – thông tư</span>.</li>
+          <li><span class="text-white/90">Luật Giao dịch điện tử (sửa đổi 2023)</span> củng cố nền tảng giao dịch số.</li>
+          <li><span class="text-white/90">Nghị định 13/2023</span> về dữ liệu cá nhân tiệm cận thông lệ quốc tế.</li>
+          <li>Chiến lược/đề án tạo <span class="text-white/90">khung định hướng</span> cho chuyển đổi số ngành ngân hàng.</li>
+        </ul>
+      </div>
+
+
+      <!-- Pillar 2 -->
+      <div class="holo-card p-7 border-t-4 border-t-cyber-danger relative">
+        <div class="corner-br text-cyber-danger"></div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded bg-cyber-danger/15 flex items-center justify-center text-cyber-danger shadow-[0_0_20px_rgba(255,42,109,0.25)]">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <div class="text-white font-bold font-hud text-lg">02. Khoảng trống cần lấp đầy</div>
+            <div class="text-xs font-mono text-cyber-danger/80">GAPS DETECTED</div>
+          </div>
+        </div>
+        <ul class="list-disc list-inside space-y-2 text-gray-300">
+          <li>Thiếu định nghĩa pháp lý về <span class="text-white/90">ngân hàng số</span> và <span class="text-white/90">ngân hàng số thuần túy</span>.</li>
+          <li><span class="text-white/90">Open Banking</span> chưa được chuẩn hóa đồng bộ (API, trách nhiệm, bảo mật).</li>
+          <li><span class="text-white/90">Sandbox</span> chưa toàn diện về phạm vi và tiêu chí “ra khỏi sandbox”.</li>
+          <li>Bảo vệ dữ liệu/gian lận số chưa đủ sâu cho <span class="text-white/90">AI – Big Data – tự động hóa quyết định</span>.</li>
+        </ul>
+      </div>
+
+
+      <!-- Pillar 3 -->
+      <div class="holo-card p-7 border-t-4 border-t-cyber-primary relative">
+        <div class="corner-br text-cyber-primary"></div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded bg-cyber-primary/15 flex items-center justify-center text-cyber-primary shadow-[0_0_20px_rgba(0,243,255,0.25)]">
+            <i class="fa-solid fa-rocket"></i>
+          </div>
+          <div>
+            <div class="text-white font-bold font-hud text-lg">03. Hướng đi tương lai</div>
+            <div class="text-xs font-mono text-cyber-primary/80">NEXT POLICY ROUTE</div>
+          </div>
+        </div>
+        <ul class="list-disc list-inside space-y-2 text-gray-300">
+          <li>Khung pháp lý <span class="text-white/90">chuyên biệt</span> cho ngân hàng số.</li>
+          <li>Chuẩn hóa <span class="text-white/90">Open Banking</span> theo chuẩn quốc tế, tăng tương thích & an toàn.</li>
+          <li>Triển khai <span class="text-white/90">Sandbox</span> hiệu quả để thúc đẩy đổi mới.</li>
+          <li>Tăng cường <span class="text-white/90">an ninh mạng & bảo vệ dữ liệu</span>; liên thông dữ liệu Nhà nước – Ngân hàng.</li>
+        </ul>
+      </div>
+    </div>
+
+
+    <!-- Infographic Flow -->
+    <div class="holo-card p-8 mb-10 border border-cyber-primary/30 relative">
+      <div class="flex items-center gap-3 mb-6">
+        <i class="fa-solid fa-diagram-project text-cyber-primary text-xl"></i>
+        <h4 class="text-white font-hud font-bold text-lg">CƠ CHẾ TRUYỀN DẪN: Từ chính sách → Tác động hệ thống</h4>
+        <div class="h-px bg-cyber-primary/40 flex-grow ml-3"></div>
+      </div>
+
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Block A -->
+        <div class="p-5 rounded border border-white/10 bg-black/50 relative">
+          <div class="text-xs font-mono text-cyber-success mb-2">INPUT</div>
+          <div class="text-white font-bold mb-2">Khung pháp lý đồng bộ</div>
+          <div class="text-gray-400 text-sm leading-relaxed">
+            Định nghĩa rõ mô hình ngân hàng số, chuẩn API, sandbox, dữ liệu cá nhân, giám sát rủi ro công nghệ.
+          </div>
+        </div>
+
+
+        <!-- Arrow -->
+        <div class="hidden lg:flex items-center justify-center">
+          <div class="px-4 py-2 border border-cyber-primary/40 bg-cyber-primary/10 text-cyber-primary font-mono text-xs rounded animate-pulse-glow">
+            >> TRANSMISSION
+          </div>
+        </div>
+
+
+        <!-- Block B -->
+        <div class="p-5 rounded border border-white/10 bg-black/50 relative">
+          <div class="text-xs font-mono text-cyber-warning mb-2">PROCESS</div>
+          <div class="text-white font-bold mb-2">Đổi mới đi kèm kiểm soát</div>
+          <div class="text-gray-400 text-sm leading-relaxed">
+            Cân bằng giữa tốc độ triển khai công nghệ và tiêu chuẩn an toàn: Minh bạch thuật toán, chuẩn hoá API, MFA, SOC, trách nhiệm pháp lý.
+          </div>
+        </div>
+      </div>
+
+
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Block C -->
+        <div class="p-5 rounded border border-white/10 bg-black/50 relative">
+          <div class="text-xs font-mono text-cyber-primary mb-2">OUTPUT</div>
+          <div class="text-white font-bold mb-2">Hệ sinh thái ngân hàng số bền vững</div>
+          <div class="text-gray-400 text-sm leading-relaxed">
+            Niềm tin thị trường tăng, gian lận giảm, quyết định tín dụng tốt hơn, thúc đẩy cạnh tranh lành mạnh và tài chính toàn diện.
+          </div>
+        </div>
+
+
+        <!-- KPI chips -->
+        <div class="lg:col-span-2 p-5 rounded border border-white/10 bg-black/50">
+          <div class="text-xs font-mono text-gray-400 mb-3">EXPECTED SYSTEM IMPACT</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded border border-cyber-success/40 text-cyber-success text-xs font-mono bg-cyber-success/10">↓ Gian lận số</span>
+            <span class="px-3 py-1 rounded border border-cyber-primary/40 text-cyber-primary text-xs font-mono bg-cyber-primary/10">↑ Niềm tin khách hàng</span>
+            <span class="px-3 py-1 rounded border border-cyber-warning/40 text-cyber-warning text-xs font-mono bg-cyber-warning/10">↑ Hiệu quả giám sát</span>
+            <span class="px-3 py-1 rounded border border-cyber-secondary/40 text-cyber-secondary text-xs font-mono bg-cyber-secondary/10">↑ Đổi mới Fintech</span>
+            <span class="px-3 py-1 rounded border border-white/20 text-white/80 text-xs font-mono bg-white/5">↑ Tài chính toàn diện</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- CTA + Long Closing (toggle) -->
+    <div class="flex flex-col items-center gap-4">
+      <button
+        onclick="toggleLog('final-log', this)"
+        class="group relative px-10 py-4 bg-transparent border border-cyber-primary text-cyber-primary font-bold font-mono overflow-hidden transition-all hover:text-black hover:bg-cyber-primary">
+        <span class="relative z-10 flex items-center gap-3">
+          <i class="fa-solid fa-play"></i> [►] LỜI KẾT (1–2 PHÚT)
+        </span>
+      </button>
+
+
+      <div id="final-log" class="detail-log max-w-5xl w-full mx-auto mt-0 rounded border border-cyber-success/30 text-cyber-success/90">
+        <span class="block mb-2 border-b border-cyber-success/30 pb-1 text-xs opacity-70 font-mono">
+          VOICE OVER / SCRIPT
+        </span>
+
+
+        <div class="space-y-3 text-sm leading-relaxed text-cyber-success/90">
+          <p>
+            Hôm nay, tôi đã trình bày một bức tranh toàn diện về <span class="text-white/90">khung pháp lý ngân hàng số</span> tại Việt Nam.
+            Có thể tóm tắt bằng ba thông điệp chính: <span class="text-white/90">bước tiến</span>, <span class="text-white/90">khoảng trống</span> và <span class="text-white/90">hướng đi</span>.
+          </p>
+
+
+          <p>
+            Thứ nhất, Việt Nam đã hình thành một nền tảng pháp lý tương đối đầy đủ với cấu trúc <span class="text-white/90">luật – nghị định – thông tư</span>.
+            Các văn bản quan trọng như <span class="text-white/90">Luật Giao dịch điện tử (sửa đổi 2023)</span> tạo cơ sở cho giao dịch và hợp đồng số,
+            cùng với <span class="text-white/90">Nghị định 13/2023</span> về bảo vệ dữ liệu cá nhân, đã tiệm cận thông lệ tốt và mở đường cho eKYC, paperless và dịch vụ số.
+          </p>
+
+
+          <p>
+            Thứ hai, vẫn tồn tại các khoảng trống có tác động thực tiễn: thiếu định nghĩa pháp lý về <span class="text-white/90">ngân hàng số</span> và <span class="text-white/90">ngân hàng số thuần túy</span>;
+            chuẩn hóa <span class="text-white/90">Open Banking</span> chưa đồng bộ; <span class="text-white/90">Sandbox</span> chưa toàn diện; và khung quản trị rủi ro dữ liệu – gian lận số chưa theo kịp tốc độ ứng dụng AI và tự động hóa.
+            Những điểm này không chỉ là vấn đề lý thuyết, mà ảnh hưởng trực tiếp đến an toàn hệ thống và niềm tin thị trường.
+          </p>
+
+
+          <p>
+            Thứ ba, hướng đi tương lai cần tập trung vào: xây dựng khung pháp lý chuyên biệt; chuẩn hóa Open Banking theo chuẩn quốc tế;
+            triển khai Sandbox hiệu quả; tăng cường an ninh mạng và bảo vệ dữ liệu; đồng thời thúc đẩy liên thông dữ liệu giữa Nhà nước và ngân hàng để giảm chi phí tuân thủ và nâng chất lượng quyết định tín dụng.
+          </p>
+
+
+          <p class="text-white/90 font-bold">
+            Kết luận: Ngân hàng số không phải tương lai – nó đang là hiện tại.
+            Và để “hiện tại” này phát triển lành mạnh, an toàn, bền vững, chúng ta cần một khung pháp lý đồng bộ, linh hoạt và thích ứng.
+          </p>
+
+
+          <p>
+            Công việc hoàn thiện khung pháp lý không chỉ là trách nhiệm của cơ quan quản lý, mà đòi hỏi hợp tác giữa
+            <span class="text-white/90">ngân hàng</span>, <span class="text-white/90">Fintech</span>, cơ quan quản lý và chuyên gia pháp luật.
+            Chỉ khi đó, chúng ta mới tận dụng tối đa tiềm năng công nghệ, đồng thời bảo vệ an toàn hệ thống tài chính và quyền lợi người tiêu dùng.
+          </p>
+
+
+          <p class="text-white/80">
+            Xin cảm ơn quý vị đã theo dõi.
+          </p>
+        </div>
+      </div>
+
+
+      <div class="text-center mt-10 text-xs font-mono text-gray-500">
+        © CYBER.AUDIT / DIGITAL BANKING LAW FRAME — UPDATED CONCLUSION MODULE
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+            </div>
+
+
+            <div class="text-xs font-mono text-cyber-primary/50 relative z-10">
+                <p>ENCRYPTED REPORT // © 2026 PGS.TS NGUYỄN HOÀNG CHUNG</p>
+                <p>SECURE CONNECTION ESTABLISHED</p>
+            </div>
+        </footer>
+
+
+    </main>
+
+
+    <!-- JS -->
+    <script>
+        // Toggle Log Logic
+        function toggleLog(id, btn) {
+            const el = document.getElementById(id);
+            if (el.style.display === "block") {
+                el.style.display = "none";
+                if(btn.tagName === 'SPAN') btn.innerText = '[+] CHI TIẾT';
+                else if(btn.tagName === 'BUTTON') btn.querySelector('i').classList.replace('fa-pause', 'fa-play');
+                if(btn.querySelector('i') && btn.querySelector('i').classList.contains('fa-minus')) btn.querySelector('i').classList.replace('fa-minus', 'fa-plus');
+            } else {
+                el.style.display = "block";
+                if(btn.tagName === 'SPAN') btn.innerText = '[-] THU GỌN';
+                else if(btn.tagName === 'BUTTON') btn.querySelector('i').classList.replace('fa-play', 'fa-pause');
+                if(btn.querySelector('i') && btn.querySelector('i').classList.contains('fa-plus')) btn.querySelector('i').classList.replace('fa-plus', 'fa-minus');
+            }
+        }
+
+
+        // Particle Network Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+
+        const geometry = new THREE.BufferGeometry();
+        const count = 300;
+        const positions = new Float32Array(count * 3);
+
+        for(let i = 0; i < count * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 20;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+
+        const material = new THREE.PointsMaterial({ size: 0.05, color: 0x00f3ff, transparent: true, opacity: 0.8 });
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.15 });
+        const lines = new THREE.LineSegments(geometry, lineMaterial);
+        scene.add(lines);
+
+
+        camera.position.z = 5;
+
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particles.rotation.y += 0.002;
+            particles.rotation.x += 0.001;
+            lines.rotation.y += 0.002;
+            lines.rotation.x += 0.001;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
